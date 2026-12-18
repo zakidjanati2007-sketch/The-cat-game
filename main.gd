@@ -1,36 +1,114 @@
 extends Node3D
 
 @onready var cube: RigidBody3D = $Cube
-@onready var btn_left: Button = $UI/BtnLeft
-@onready var btn_right: Button = $UI/BtnRight
-@onready var btn_forward: Button = $UI/BtnForward
-@onready var btn_back: Button = $UI/BtnBack
+@onready var ui: CanvasLayer = $UI
 @onready var btn_jump: Button = $UI/BtnJump
+@onready var sprint_label: Label = $UI/SprintLabel
 
-var push_force := 18.0
+var joystick: VirtualJoystick
+
+var walk_force := 18.0
+var sprint_force := 36.0
 var jump_impulse := 7.5
-var move_dir := Vector3.ZERO
+var sprint_threshold := 0.88
+var forward_cone_dot := 0.55
 
 func _ready() -> void:
-	btn_left.button_down.connect(func(): move_dir.x = -1.0)
-	btn_left.button_up.connect(func(): if move_dir.x < 0.0: move_dir.x = 0.0)
-
-	btn_right.button_down.connect(func(): move_dir.x = 1.0)
-	btn_right.button_up.connect(func(): if move_dir.x > 0.0: move_dir.x = 0.0)
-
-	btn_forward.button_down.connect(func(): move_dir.z = -1.0)
-	btn_forward.button_up.connect(func(): if move_dir.z < 0.0: move_dir.z = 0.0)
-
-	btn_back.button_down.connect(func(): move_dir.z = 1.0)
-	btn_back.button_up.connect(func(): if move_dir.z > 0.0: move_dir.z = 0.0)
-
 	btn_jump.pressed.connect(_jump_cube)
 
+	joystick = VirtualJoystick.new()
+	joystick.name = "Joystick"
+	ui.add_child(joystick)
+	ui.move_child(joystick, 0)
+
 func _physics_process(_delta: float) -> void:
-	if move_dir != Vector3.ZERO:
-		var dir := move_dir.normalized()
-		cube.apply_central_force(dir * push_force)
+	var vec := joystick.output
+	if vec.length() > 0.05:
+		var dir := Vector3(vec.x, 0.0, vec.y).normalized()
+		var is_sprinting := _is_sprint_gesture(vec)
+		var force := sprint_force if is_sprinting else walk_force
+		cube.apply_central_force(dir * force * clampf(vec.length(), 0.2, 1.0))
+		sprint_label.text = "ركض" if is_sprinting else ""
+	else:
+		sprint_label.text = ""
+
+func _is_sprint_gesture(vec: Vector2) -> bool:
+	var forward_alignment := -vec.normalized().y
+	return vec.length() >= sprint_threshold and forward_alignment >= forward_cone_dot
 
 func _jump_cube() -> void:
 	if abs(cube.linear_velocity.y) < 0.35:
 		cube.apply_central_impulse(Vector3.UP * jump_impulse)
+
+
+class VirtualJoystick extends Control:
+	var base_radius := 92.0
+	var knob_radius := 38.0
+	var deadzone := 0.12
+
+	var origin := Vector2.ZERO
+	var knob_offset := Vector2.ZERO
+	var touch_index := -1
+	var output := Vector2.ZERO
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		_reset_origin()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			_reset_origin()
+
+	func _reset_origin() -> void:
+		if size.x > 0.0 and size.y > 0.0:
+			origin = Vector2(185.0, size.y - 185.0)
+			queue_redraw()
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			var touch := event as InputEventScreenTouch
+			if touch.pressed:
+				if touch_index == -1 and touch.position.x < size.x * 0.55:
+					touch_index = touch.index
+					origin = Vector2(
+						clampf(touch.position.x, base_radius + 20.0, size.x * 0.45),
+						clampf(touch.position.y, base_radius + 80.0, size.y - base_radius - 20.0)
+					)
+					_update_knob(touch.position)
+			elif touch.index == touch_index:
+				_release()
+		elif event is InputEventScreenDrag:
+			var drag := event as InputEventScreenDrag
+			if drag.index == touch_index:
+				_update_knob(drag.position)
+
+	func _update_knob(pos: Vector2) -> void:
+		var delta := pos - origin
+		var dist := delta.length()
+		var clamped_dist := minf(dist, base_radius)
+		knob_offset = delta.normalized() * clamped_dist if dist > 0.001 else Vector2.ZERO
+
+		var norm := clamped_dist / base_radius
+		if norm < deadzone:
+			output = Vector2.ZERO
+		else:
+			var scaled := (norm - deadzone) / (1.0 - deadzone)
+			output = (delta.normalized() * scaled).limit_length(1.0)
+		queue_redraw()
+
+	func _release() -> void:
+		touch_index = -1
+		knob_offset = Vector2.ZERO
+		output = Vector2.ZERO
+		queue_redraw()
+
+	func _draw() -> void:
+		if origin == Vector2.ZERO:
+			return
+		var is_sprint_zone := output.length() >= 0.88 and (-output.normalized().y) >= 0.55
+		var ring_color := Color(1.0, 0.78, 0.15, 0.85) if is_sprint_zone else Color(1.0, 1.0, 1.0, 0.35)
+
+		draw_circle(origin, base_radius, Color(0.08, 0.1, 0.14, 0.38))
+		draw_arc(origin, base_radius, 0.0, TAU, 48, ring_color, 4.0)
+		draw_circle(origin + knob_offset, knob_radius, Color(0.95, 0.95, 0.95, 0.78))
