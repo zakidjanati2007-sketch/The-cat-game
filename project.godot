@@ -9,3 +9,4 @@ config/features=PackedStringArray("4.3", "Mobile")
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
