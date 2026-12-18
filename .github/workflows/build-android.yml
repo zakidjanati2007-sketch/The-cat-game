@@ -49,6 +49,17 @@ jobs:
           done
           cat ~/.config/godot/editor_settings-4.3.tres
 
+      - name: Install export templates (explicit)
+        run: |
+          D="$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ ! -f "$D/android_debug.apk" ]; then
+            mkdir -p /tmp/tpl "$D"
+            curl -fsSL -o /tmp/tpl/templates.tpz https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+            unzip -q /tmp/tpl/templates.tpz -d /tmp/tpl
+            cp -r /tmp/tpl/templates/* "$D/"
+          fi
+          ls -la "$D" | head -40
+
       - name: Import project
         run: godot --headless --verbose --import || true
 
