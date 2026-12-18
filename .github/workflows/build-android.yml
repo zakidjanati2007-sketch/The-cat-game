@@ -16,7 +16,8 @@ jobs:
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.3.0
-          export-templates: true
+          use-dotnet: false
+          include-templates: true
 
       - name: Setup Android SDK & Debug Keystore
         run: |
