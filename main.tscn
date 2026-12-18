@@ -1,22 +1,13 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSky_1"]
-sky_top_color = Color(0.05, 0.42, 0.95, 1)
-sky_horizon_color = Color(0.42, 0.78, 1.0, 1)
-sky_curve = 0.12
-ground_bottom_color = Color(0.14, 0.45, 0.16, 1)
-ground_horizon_color = Color(0.32, 0.72, 0.34, 1)
-
 [sub_resource type="Environment" id="Environment_1"]
-background_mode = 2
-background_color = Color(0.1, 0.55, 0.98, 1)
-sky = SubResource("ProceduralSky_1")
-tonemap_mode = 2
+background_mode = 1
+background_color = Color(0.12, 0.56, 0.98, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.88, 1.0, 1)
-ambient_light_energy = 0.85
+ambient_light_color = Color(0.8, 0.9, 1.0, 1)
+ambient_light_energy = 0.9
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(40, 1, 40)
@@ -36,24 +27,43 @@ albedo_color = Color(0.16, 0.68, 0.22, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cube"]
 albedo_color = Color(0.95, 0.35, 0.2, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump"]
-bg_color = Color(0.12, 0.14, 0.18, 0.72)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joy_base"]
+bg_color = Color(0.05, 0.08, 0.12, 0.45)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
 border_color = Color(1, 1, 1, 0.85)
 corner_radius_top_left = 999
 corner_radius_top_right = 999
 corner_radius_bottom_right = 999
 corner_radius_bottom_left = 999
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joy_knob"]
+bg_color = Color(1, 1, 1, 0.95)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump"]
+bg_color = Color(0.1, 0.12, 0.16, 0.78)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 0.92)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump_pressed"]
-bg_color = Color(0.95, 0.45, 0.15, 0.88)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
+bg_color = Color(0.95, 0.45, 0.15, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
 border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 999
 corner_radius_top_right = 999
@@ -92,9 +102,28 @@ mesh = SubResource("BoxMesh_cube")
 material_override = SubResource("StandardMaterial3D_cube")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.906, 0.422, 0, -0.422, 0.906, 0, 5.5, 11)
+transform = Transform3D(1, 0, 0, 0, 0.906, 0.422, 0, -0.422, 0.906, 0, 4.2, 7.2)
 
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="JoyBase" type="Panel" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -264.0
+offset_right = 264.0
+offset_bottom = -44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_joy_base")
+
+[node name="JoyKnob" type="Panel" parent="UI/JoyBase"]
+offset_left = 72.0
+offset_top = 72.0
+offset_right = 148.0
+offset_bottom = 148.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_joy_knob")
 
 [node name="BtnJump" type="Button" parent="UI"]
 anchors_preset = 3
@@ -102,11 +131,11 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -176.0
-offset_top = -204.0
-offset_right = -48.0
-offset_bottom = -76.0
-theme_override_font_sizes/font_size = 24
+offset_left = -212.0
+offset_top = -236.0
+offset_right = -44.0
+offset_bottom = -68.0
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_jump")
 theme_override_styles/hover = SubResource("StyleBoxFlat_jump")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_jump_pressed")
@@ -116,10 +145,10 @@ text = "قفز"
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 64.0
-offset_top = -345.0
-offset_right = 270.0
-offset_bottom = -305.0
-theme_override_colors/font_color = Color(1, 0.92, 0.25, 1)
-theme_override_font_sizes/font_size = 22
+offset_left = 68.0
+offset_top = -318.0
+offset_right = 248.0
+offset_bottom = -276.0
+theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
+theme_override_font_sizes/font_size = 24
 text = ""
