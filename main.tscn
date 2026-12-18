@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_main"]
 
@@ -32,6 +32,30 @@ albedo_color = Color(0.16, 0.68, 0.22, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cube"]
 albedo_color = Color(0.95, 0.35, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump"]
+bg_color = Color(0.12, 0.14, 0.18, 0.72)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 0.85)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jump_pressed"]
+bg_color = Color(0.95, 0.45, 0.15, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -69,58 +93,30 @@ transform = Transform3D(1, 0, 0, 0, 0.906, 0.422, 0, -0.422, 0.906, 0, 5.5, 11)
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="BtnLeft" type="Button" parent="UI"]
-offset_left = 24.0
-offset_bottom = -24.0
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -104.0
-offset_right = 144.0
-text = "يسار"
-
-[node name="BtnRight" type="Button" parent="UI"]
-offset_left = 160.0
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -104.0
-offset_right = 280.0
-offset_bottom = -24.0
-text = "يمين"
-
-[node name="BtnForward" type="Button" parent="UI"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -196.0
-offset_right = -160.0
-offset_bottom = -116.0
-text = "أمام"
-
-[node name="BtnBack" type="Button" parent="UI"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -104.0
-offset_right = -160.0
-offset_bottom = -24.0
-text = "خلف"
-
 [node name="BtnJump" type="Button" parent="UI"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -144.0
-offset_top = -104.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = -176.0
+offset_top = -204.0
+offset_right = -48.0
+offset_bottom = -76.0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_jump")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jump")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_jump_pressed")
 text = "قفز"
+
+[node name="SprintLabel" type="Label" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = -345.0
+offset_right = 270.0
+offset_bottom = -305.0
+theme_override_colors/font_color = Color(1, 0.92, 0.25, 1)
+theme_override_font_sizes/font_size = 22
+text = ""
